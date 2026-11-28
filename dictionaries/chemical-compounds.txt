@@ -1,0 +1,121 @@
+# 物質名の読み<Tab>ラベル (mw=分子量・fw=式量)<Tab>化学式 [別の表記 …]。空白区切りの先が主の式
+# tools/make-chemical-compounds.mjs で作成。手で直さず、スクリプトを流して作り直す
+# 対象は高校・大学の化学で使う基本的な化合物。同じ読みに複数並ぶものは絞り込まず、この順に出す (issue #2457)
+# MW・FW の値は Meltype が実行時に atomic-weights.txt とデータフォルダーの atomic-weights.csv から計算する
+# 生成時は node tools/make-chemical-compounds.mjs --verify で PubChem の分子式・分子量と照合した
+みず	mw	H₂O
+すいぶん	mw	H₂O
+おぞん	mw	O₃
+にさんかたんそ	mw	CO₂
+いっさんかたんそ	mw	CO
+たんさんかす	mw	CO₂
+にさんかけいそ	fw	SiO₂
+すいしょう	fw	SiO₂
+にさんかいおう	mw	SO₂
+りゅうさんかす	mw	SO₂
+さんさんかいおう	mw	SO₃
+いっさんちっそ	mw	NO
+にさんちっそ	mw	NO₂
+えんさん	mw	HCl
+えんかすいそ	mw	HCl
+りゅうさん	mw	H₂SO₄
+いおうさん	mw	H₂SO₄
+りんさん	mw	H₃PO₄
+ぎゅうさん	mw	HNO₃
+たんさん	mw	H₂CO₃
+こっさん	mw	CH₃COOH C₂H₄O₂
+もっさん	mw	HCOOH
+しゅうようさん	mw	C₆H₅COOH C₇H₆O₂
+くうさん	mw	(COOH)₂
+くえんさん	mw	C₆H₈O₇
+ほうさん	mw	H₃BO₃
+すいさんかなとりうむ	fw	NaOH
+すいさんかりうむ	fw	KOH
+すいさんかるしうむ	fw	Ca(OH)₂
+すいさんかまぐねしうむ	fw	Mg(OH)₂
+すいさんかどう	fw	Cu(OH)₂
+あもにあ	mw	NH₃
+えんかあもにあ	fw	NH₄Cl
+ぎゅうさんあもにあ	fw	NH₄NO₃
+りゅうさんあもにあ	fw	(NH₄)₂SO₄
+たんさんあもにあ	fw	(NH₄)₂CO₃
+えんかなとりうむ	fw	NaCl
+しょくえん	fw	NaCl
+しお	fw	NaCl
+えんかりうむ	fw	KCl
+えんかるしうむ	fw	CaCl₂
+えんかばりうむ	fw	BaCl₂
+えんかまぐねしうむ	fw	MgCl₂
+えんかどう	fw	CuCl
+えんかどう	fw	CuCl₂
+いちえんかどう	fw	CuCl
+にえんかどう	fw	CuCl₂
+えんかてつ	fw	FeCl₂
+えんかてつ	fw	FeCl₃
+にえんかてつ	fw	FeCl₂
+さんえんかてつ	fw	FeCl₃
+えんかがん	fw	AgCl
+しゅうかぎん	fw	AgBr
+ようかぎん	fw	AgI
+ぎゅうさんぎん	fw	AgNO₃
+りゅうさんなとりうむ	fw	Na₂SO₄
+りゅうさんかるしうむ	fw	CaSO₄
+せっこう	fw	CaSO₄·2H₂O
+りゅうさんどう	fw	CuSO₄
+りゅうさんどう	fw	CuSO₄·5H₂O
+りゅうさんばりうむ	fw	BaSO₄
+りゅうさんかあえん	fw	ZnSO₄
+りゅうさんあえん	fw	ZnSO₄
+ぎゅうさんかなとりうむ	fw	NaNO₃
+ぎゅうさんなとりうむ	fw	NaNO₃
+ぎゅうさんかりうむ	fw	KNO₃
+しょうせき	fw	KNO₃
+ぎゅうさんどう	fw	Cu(NO₃)₂
+りんさんかるしうむ	fw	Ca₃(PO₄)₂
+さくさんかるしうむ	fw	(CH₃COO)₂Ca Ca(CH₃COO)₂
+たんさんかなとりうむ	fw	Na₂CO₃
+たんさんなとりうむ	fw	Na₂CO₃
+じゅうそう	fw	NaHCO₃
+たんさんかるしうむ	fw	CaCO₃
+せっかいせき	fw	CaCO₃
+たんさんまぐねしうむ	fw	MgCO₃
+りゅうかすいそ	mw	H₂S
+りゅうかてつ	fw	FeS
+こうてっこう	fw	FeS₂
+りゅうかなとりうむ	fw	Na₂S
+さんかどう	fw	CuO
+さんかどう	fw	Cu₂O
+いっさんかどう	fw	Cu₂O
+にさんかどう	fw	CuO
+さんかてつ	fw	Fe₂O₃
+さんかてつ	fw	FeO
+じてっこう	fw	Fe₃O₄
+にさんかまんがん	fw	MnO₂
+さんかるしうむ	fw	CaO
+さんかまぐねしうむ	fw	MgO
+さんかあえん	fw	ZnO
+かるしうむかーばいど	fw	CaC₂
+からぼるらんだむ	fw	SiC
+かまんかんさんかりうむ	fw	KMnO₄
+じゅうこむさんかりうむ	fw	K₂Cr₂O₇
+こむさんかりうむ	fw	K₂CrO₄
+べんぜん	mw	C₆H₆
+めたん	mw	CH₄
+えたん	mw	C₂H₆
+ぷろぱん	mw	C₃H₈
+ぶたん	mw	C₄H₁₀
+えちれん	mw	C₂H₄
+あせちれん	mw	C₂H₂
+めたのおる	mw	CH₃OH CH₄O
+めたのーる	mw	CH₃OH CH₄O
+えたのおる	mw	C₂H₅OH C₂H₆O
+えたのーる	mw	C₂H₅OH C₂H₆O
+あせとん	mw	(CH₃)₂CO C₃H₆O
+くろろほるむ	mw	CHCl₃
+ほるまりん	mw	HCHO CH₂O
+ぐりせりん	mw	C₃H₈O₃
+ぶどうとう	mw	C₆H₁₂O₆
+しょとう	mw	C₁₂H₂₂O₁₁
+ばくがとう	mw	C₁₂H₂₂O₁₁
+にょうそ	mw	CO(NH₂)₂
+あすぴりん	mw	C₉H₈O₄

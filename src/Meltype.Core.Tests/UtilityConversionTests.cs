@@ -340,4 +340,89 @@ internal static class UtilityConversionTests
         Assert.Equal("#dadada", learnCheck.Host.Document);
         Assert.True(issueHistory.Get("hex(dadada)") is null && !issuePhrases.StartingWith("hex(").Any(), "カラーコード変換は学習しない");
     }
+
+    [Test]
+    public static void CompoundNames_ShowFormulasAndWeights()
+    {
+        // 物質名を打つと化学式を、分子量 (MW)・式量 (FW) を添えて後ろに足す
+        var nacl = new Keyboard();
+        nacl.Type("enkanatoriumu ");
+        Assert.True(nacl.Host.View!.Candidates.Contains("NaCl"), string.Join(",", nacl.Host.View.Candidates));
+        Assert.True(nacl.Host.View.Candidates.Contains("NaCl (FW=58.44)"), string.Join(",", nacl.Host.View.Candidates));
+
+        // どちらとも呼べるもの (酸化銅) は絞り込まない。よく言われる方を先に並べる
+        var copper = new Keyboard();
+        copper.Type("sankadou ");
+        var oxides = copper.Host.View!.Candidates.ToList();
+        Assert.True(oxides.Contains("CuO") && oxides.Contains("Cu₂O"), "酸化銅(II) と酸化銅(I) の両方: " + string.Join(",", oxides));
+        Assert.True(oxides.Contains("CuO (FW=79.55)") && oxides.Contains("Cu₂O (FW=143.09)"), string.Join(",", oxides));
+        Assert.True(oxides.IndexOf("CuO") < oxides.IndexOf("Cu₂O"), string.Join(",", oxides));
+
+        var benzene = new Keyboard();
+        benzene.Type("benzen ");
+        Assert.True(benzene.Host.View!.Candidates.Contains("C₆H₆"), string.Join(",", benzene.Host.View.Candidates));
+        Assert.True(benzene.Host.View.Candidates.Contains("C₆H₆ (MW=78.11)"), string.Join(",", benzene.Host.View.Candidates));
+
+        // 同じ行の別の表記 (示性式) には数を繰り返さない。違う物質の行はそれぞれに数が付く
+        Assert.Equal("CH₃COOH|CH₃COOH (MW=60.05)|C₂H₄O₂", string.Join("|", CompoundConversion.CandidatesFor("こっさん", AtomicWeights.Current)!));
+
+        // 数は渡された原子量から計算する (データフォルダーの atomic-weights.csv の上書きがそのまま効く)。表示は小数第 2 位までで、末尾の 0 は落とす
+        Assert.Equal("NaCl|NaCl (FW=58)", string.Join("|", CompoundConversion.CandidatesFor("えんかなとりうむ", new Dictionary<string, decimal> { ["Na"] = 23.00m, ["Cl"] = 35.00m })!));
+
+        // 打った通りの形で引ける: カタカナ・語を分けて打つ・「…化」の か と元素名の先頭が重なるどちらの打ち方
+        foreach (var reading in new[] { "ベンゼン", "えんか かるしうむ", "えんかるしうむ", "えんかかるしうむ", "すいさんかかりうむ", "すいさんかりうむ" })
+            Assert.True(CompoundConversion.CandidatesFor(reading, AtomicWeights.Current) is not null, reading);
+
+        // 逆向き: 普通の文の一部では出さない (入力全体が一致したときだけ)
+        var sentence = new Keyboard();
+        sentence.Type("sankadoudore ");
+        Assert.True(!sentence.Host.View!.Candidates.Contains("CuO"), "文の一部には出さない: " + string.Join(",", sentence.Host.View.Candidates));
+
+        // MW・FW は利用者の設定で変わる値なので、選んでも覚えない
+        var history = new ConversionHistory(null);
+        Choose(new Keyboard(history: history), "enkanatoriumu", "NaCl");
+        Assert.True(history.Get("えんかなとりうむ") is null, "化学式を覚えない");
+    }
+
+    [Test]
+    public static void AtomicWeights_BundledTableWithUserOverrides()
+    {
+        // 同梱の表 (壊れた行と正しくない値は読まない) に、データフォルダーのファイルが上書きする。知らない元素記号は増やさない
+        var weights = AtomicWeights.ParseDefaults("H\t1.0080\nNa\t22.99\n# comment\nbad line\nCu\t-1");
+        Assert.Equal(2, weights.Count, "コメント・タブの無い行・負の値は読まない");
+        Assert.Equal(22.99m, weights["Na"]);
+        AtomicWeights.ApplyOverrides("Na, 23.00 \nZz,9.0\nCl = plain garbage\nH\t1.01", weights);
+        Assert.Equal(23.00m, weights["Na"]);
+        Assert.Equal(1.01m, weights["H"]);
+        Assert.True(!weights.ContainsKey("Zz"), "知らない元素記号は足さない");
+
+        // 同梱の表そのものは、使うところにある元素を必ず含んでいる
+        var bundled = AtomicWeights.ParseDefaults(Libraries.Lexicon.DictionarySource.ReadEmbedded("atomic-weights.txt"));
+        foreach (var symbol in new[] { "H", "C", "N", "O", "Na", "Cl", "Cu", "Fe", "Ca" })
+            Assert.True(bundled.TryGetValue(symbol, out var w) && w > 0, symbol);
+    }
+
+    [Test]
+    public static void ChemicalFormulas_ParseDisplayFormsAndRejectBroken()
+    {
+        // 元素記号順に「記号数」の形で並べる (例: C4,Ca1。辞書内の順で変わらないようにするため)
+        string Atoms(string formula) => ChemicalFormula.CountAtoms(formula) is { } counts
+            ? string.Join(",", counts.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{kv.Key}{kv.Value}"))
+            : "<読めない>";
+        Assert.Equal("C4,Ca1,H6,O4", Atoms("(CH₃COO)₂Ca"), "括りと数");
+        Assert.Equal("Cu1,H10,O9,S1", Atoms("CuSO₄·5H₂O"), "水和物 (・ の後ろの数はその後ろ全体にかける)");
+        Assert.Equal("H8,N2,O4,S1", Atoms("(NH₄)₂SO₄"));
+        Assert.Equal("C6,H6", Atoms("C₆H₆"), "下付きの数字");
+        Assert.Equal("Cl1,H1", Atoms("HCl"), "大文字が並んだら別の要素");
+
+        // 読めない形は null (間違った数を出さない)
+        foreach (var broken in new[] { "", "()", "Ca()₂", "(OH", "H0", "2H₂O", "CuSO₄·", "cuSO4" })
+            Assert.True(ChemicalFormula.CountAtoms(broken) is null, broken);
+
+        // 知らない元素記号があれば数は計算しない
+        Assert.True(ChemicalFormula.Weight(new Dictionary<string, int> { ["Xx"] = 1 }, AtomicWeights.Current) is null, "知らない元素");
+        Assert.Equal("79.55", ChemicalFormula.FormatWeight(79.545m));
+        Assert.Equal("58", ChemicalFormula.FormatWeight(58.00m), "末尾の 0 は落とす");
+        Assert.Equal("18.02", ChemicalFormula.FormatWeight(18.015m));
+    }
 }

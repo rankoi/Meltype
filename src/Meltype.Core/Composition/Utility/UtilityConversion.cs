@@ -96,6 +96,7 @@ internal static class UtilityConversions
         new UuidConversion(),
         new VersionConversion(),
         new KanjiPartsConversion(),
+        new CompoundConversion(),
     ];
 
     /// <summary>一致したすべての変換の候補。1 つでも Replace なら Replace、そうでなく 1 つでも Prepend なら Prepend にする。どれも一致しなければ null。</summary>

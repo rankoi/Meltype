@@ -3,6 +3,7 @@
 Meltype のソースコード (このリポジトリ) には、次のものを除いて他者の著作物は含まれていません。
 
 - かな配列 (月配列 U9・花配列・NICOLA・中指NICOLA・TRON 配列) の表 (`dictionaries/kana-layouts.txt`): [benizara](https://github.com/k-ayaki/benizara) の配列定義ファイルから取りました。MIT License (Copyright (c) 2018 綾木健一郎)
+- 原子量の表 (`dictionaries/atomic-weights.txt`): [CIAAW](https://ciaaw.org/) の Abridged Standard Atomic Weights (https://ciaaw.org/abridged-atomic-weights.htm) に載る数値そのままです。数値自体に著作権は無いためライセンスの継承は不要ですが、ファイルの先頭コメントに出典を残しています
 
 ## 配布用パッケージに同梱しているもの
 

@@ -63,6 +63,9 @@ public static class AppPaths
     /// <summary>ユーザー辞書のファイル名 (データフォルダの中)。</summary>
     public const string UserDictionaryFileName = "userdict.txt";
 
+    /// <summary>原子量の設定ファイルのファイル名 (データフォルダーの中。「元素記号,原子量」で書く。無くても同梱の既定を使う)。</summary>
+    public const string AtomicWeightFileName = "atomic-weights.csv";
+
     public static string LogFile => Path.Combine(DataDirectory, "meltype.log");
     /// <summary>落ちたときの例外 (ファイルへのログが OFF でも書く)。</summary>
     public static string CrashLogFile => Path.Combine(DataDirectory, "crash.log");

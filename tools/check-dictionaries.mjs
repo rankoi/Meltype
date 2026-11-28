@@ -7,6 +7,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+// chemical-compounds.txt の式が読めるか、辞書を作る側と同じ目 (countAtoms) で確かめる。main は走らない
+import { countAtoms } from './make-chemical-compounds.mjs';
 
 const self = fileURLToPath(import.meta.url);
 const root = path.join(path.dirname(self), '..', 'dictionaries');
@@ -155,6 +157,25 @@ const dictionaries = {
       /^[A-Z]{3}$/.test(code) ? null : `通貨コード「${code}」が英大文字 3 文字でない`,
       /^[0-9]+(\.[0-9]+)?$/.test(rate) && Number(rate) > 0 ? null : `レート「${rate}」が正の数でない`,
     ]),
+  },
+  // 元素記号<Tab>原子量 (tools/make-atomic-weights.mjs で作る)
+  'atomic-weights.txt': {
+    format: tabbed(2, 2, ([symbol, value]) => [
+      /^[A-Z][a-z]?$/.test(symbol) ? null : `元素記号「${symbol}」が大文字 1〜2 文字でない`,
+      /^[0-9]+(\.[0-9]+)?$/.test(value) && Number(value) > 0 ? null : `原子量「${value}」が正の数でない`,
+    ]),
+    keysOf: line => [[line.split('\t')[0], line]],
+  },
+  // 読み<Tab>ラベル<Tab>化学式 [別の表記 …] (tools/make-chemical-compounds.mjs で作る)。
+  // 同じ読みに複数の行を並べるのは決まりなので、読みではなく「読みと主の式」まで同じ行の重复だけを見る。
+  // 式は Core (ChemicalFormula.CountAtoms) と同じ目 (make-chemical-compounds.mjs の countAtoms) で読めるか確かめる
+  'chemical-compounds.txt': {
+    format: tabbed(3, 3, ([reading, kind, formulas]) => [
+      hiragana.test(reading) ? null : `読み「${reading}」がひらがなでない`,
+      kind === 'mw' || kind === 'fw' ? null : `ラベル「${kind}」が mw・fw でない`,
+      ...formulas.split(' ').flatMap(f => f === '' ? ['式が空白で連なっていない'] : countAtoms(f) ? [] : [`化学式「${f}」が読めない`]),
+    ]),
+    keysOf: line => { const [reading, , formulas] = line.split('\t'); return [[`${reading}\u0000${formulas.split(' ')[0]}`, line]]; },
   },
   'katakana.txt': {
     format: tabbed(1, 1, ([reading]) => [hiragana.test(reading) ? null : `読み「${reading}」がひらがなでない`]),
