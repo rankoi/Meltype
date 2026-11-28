@@ -18,7 +18,7 @@ public static class Backup
     private const int FormatVersion = 1;
 
     /// <summary>バックアップに入れるファイル (データフォルダーからの相対パス)。dictionaries/ はユーザーが足した辞書。</summary>
-    private static readonly string[] RootFiles = ["config.json", "state.json", "conversions.json", "translations.json", "languages.json", "fieldmodes.json", "userdict.txt", "snippets.json", "phrases.txt"];
+    private static readonly string[] RootFiles = ["config.json", "state.json", "conversions.json", "translations.json", "languages.json", "fieldmodes.json", "userdict.txt", "snippets.json", "phrases.txt", "atomic-weights.json"];
 
     /// <summary>
     /// 戻してよい名前か (バックアップに入れるファイルと同じ名前だけ: 決まった名前か、dictionaries/ の直下の .txt)。
@@ -100,7 +100,7 @@ public sealed record BackupContents(string Created, string App, IReadOnlyList<(s
 {
     /// <summary>
     /// データフォルダーに戻す (同じ名前のファイルは上書き。今のファイルは .before-restore として残す)。戻したファイルの数を返す。
-    /// 設定・ユーザー辞書・学習データ・定型文は、入力している Meltype が書き換えに気づいて読み直す。dictionaries/ と state.json は、Meltype を起動し直すまで読まない。
+    /// 設定・ユーザー辞書・学習データ・定型文・原子量は、入力している Meltype が書き換えに気づいて読み直す。dictionaries/ と state.json は、Meltype を起動し直すまで読まない。
     /// </summary>
     public int Restore(string dataDirectory)
     {

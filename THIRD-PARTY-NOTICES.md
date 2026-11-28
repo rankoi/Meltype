@@ -622,6 +622,10 @@ Mozc の変換エンジンに同梱される Mozc 本体の辞書 (IPAdic (NAIST
 
 UT 辞書を有効にしてビルドしたバイナリは、**あなた自身のビルド**です。Meltype の公式な配布物ではなく、Meltype のサポートや動作保証の対象でもありません。
 
+### 原子量 (src/Meltype.Core/Dictionary/AtomicWeights.cs)
+
+元素の標準原子量は NIST, *Atomic Weights and Isotopic Compositions for All Elements* (https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl) を出典として、Meltype で使う桁数に丸めています。NIST は、著作権表示のある素材を除き、サイト上の情報は公共情報として配布・複製できるとしています (https://www.nist.gov/copyrights-disclaimers)。
+
 ### README の画像
 
 - `docs/meltype.jpg`・`docs/images/logo.png` (Meltype のロゴ) は [@Crysta1221](https://github.com/Crysta1221) さんの作品です。

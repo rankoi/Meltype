@@ -23,6 +23,7 @@ namespace Meltype.Ime;
 public sealed class MeltypeRuntime : IDisposable
 {
     private readonly string _userDirectory;
+    private readonly AtomicWeights _atomicWeights;
     private readonly CompositionServices _shared;
     private readonly Lazy<ScoreEngine> _directEngine;
     private readonly INowPlayingSource? _nowPlaying;
@@ -38,6 +39,7 @@ public sealed class MeltypeRuntime : IDisposable
         DataDirectory = dataDirectory;
         Directory.CreateDirectory(dataDirectory);
         _userDirectory = Path.Combine(dataDirectory, "dictionaries");
+        _atomicWeights = AtomicWeights.Load(dataDirectory);
         SettingsSchema.Write(dataDirectory);
         Settings = new SettingsFile(Path.Combine(dataDirectory, "config.json"), loaded =>
         {
@@ -51,7 +53,7 @@ public sealed class MeltypeRuntime : IDisposable
         Learning = new LearningData(dataDirectory);
         _shared = new CompositionServices
         {
-            Candidates = CandidateDictionary.Load(_userDirectory),
+            Candidates = CandidateDictionary.Load(_userDirectory, _atomicWeights),
             ContextRules = ContextRules.Load(_userDirectory),
             History = Learning.History,
             Misspellings = MisspellingDictionary.Load(_userDirectory),
@@ -72,6 +74,7 @@ public sealed class MeltypeRuntime : IDisposable
         _settingsCheck = new Timer(_ =>
         {
             _ = Settings.Current;
+            _atomicWeights.Refresh();
             Learning.Refresh();
             Snippets.Refresh();
         }, null, SettingsFile.CheckIntervalMs, SettingsFile.CheckIntervalMs);

@@ -32,6 +32,15 @@ const coreTokens = line => line.split(/[ \t\r,]+/).filter(Boolean);
  *   sections  … 節で決まりが変わる辞書の検査を作る関数。作った検査に 1 行ずつ (\r を除いた行全体) 渡すとエラーの並びを返す。既定は無し
  */
 const dictionaries = {
+  'chemical-compounds.txt': {
+    format: tabbed(3, 3, ([reading, formula, kind]) => [
+      hiragana.test(reading.replace(/[0-9]+$/, '')) ? null : `読み「${reading}」がかなと末尾の数字でない`,
+      /^(?:[A-Z][a-z]?|[0-9₀-₉().·])+$/u.test(formula) ? null : `化学式「${formula}」の文字が正しくない`,
+      kind === 'MW' || kind === 'FW' ? null : `種類「${kind}」が MW / FW でない`,
+    ]),
+    commentAt: line => line.startsWith('#') ? 0 : -1,
+    keysOf: line => { const [reading, formula] = line.split('\t'); return [[`${reading}\t${formula}`, line]]; },
+  },
   // 読み 候補 候補 … (空白区切り)。読みは打ったときの読みと完全一致で引くので、キーを打って作れる文字列だけを通す。
   // 記号の行 (/ @ . ,) は読みが記号。ローマ字入力で全角になる記号 (-> の読みは ー＞) も通す。全角の英数字は打っても出てこない
   'candidates.txt': {

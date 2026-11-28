@@ -23,11 +23,14 @@ internal sealed class CandidateDictionary
     // 英単語のカタカナ表記 (dictionaries/katakana-spellings.txt。export → エクスポート)。英単語で引くので、読みで引くほかの候補と分けて持つ。
     private readonly Dictionary<string, string[]> _katakana = new(StringComparer.Ordinal);
 
+    private ChemicalCompoundDictionary _chemicals = null!;
+
     public int Count => _entries.Count + _emoji.Keys.Count(k => !_entries.ContainsKey(k));
 
-    public static CandidateDictionary Load(string? userDirectory)
+    public static CandidateDictionary Load(string? userDirectory, AtomicWeights? atomicWeights = null)
     {
         var dictionary = new CandidateDictionary();
+        dictionary._chemicals = ChemicalCompoundDictionary.Load(atomicWeights ?? AtomicWeights.Load(null));
         dictionary.AddText(Libraries.Lexicon.DictionarySource.ReadEmbedded("candidates.txt"));
         dictionary.AddTabText(Libraries.Lexicon.DictionarySource.ReadEmbedded("emoji.txt"));
         // Unicode CLDR の日本語の名前・キーワードから作った絵文字 (手で書いた emoji.txt の後に並ぶ)
@@ -113,7 +116,12 @@ internal sealed class CandidateDictionary
     public IReadOnlyList<string> LookupWords(string reading) => Lookup(_entries, reading);
 
     /// <summary>分野の辞書の候補 (病名・駅名・人名など)。</summary>
-    public IReadOnlyList<string> LookupDomain(string reading) => Lookup(_domain, reading);
+    public IReadOnlyList<string> LookupDomain(string reading)
+    {
+        var domain = Lookup(_domain, reading);
+        var chemicals = _chemicals.Lookup(reading);
+        return chemicals.Count == 0 ? domain : domain.Concat(chemicals).Distinct(StringComparer.Ordinal).ToArray();
+    }
 
     /// <summary>英単語 (小文字) のカタカナ表記 (export → エクスポート)。無ければ空。</summary>
     public IReadOnlyList<string> KatakanaSpellings(string word) => _katakana.GetValueOrDefault(word) ?? [];

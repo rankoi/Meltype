@@ -1,0 +1,9 @@
+# Meltype の化学物質候補 (手作業で管理)。
+# 形式: 読み<Tab>化学式<Tab>MW/FW。入力が曖昧な物質は候補を複数置く。
+# 原子量は NIST の標準原子量を使い、利用者はデータフォルダーの atomic-weights.json で上書きできる。
+えんかなとりうむ	NaCl	FW
+べんぜん	C₆H₆	MW
+さくさんかるしうむ	(CH₃COO)₂Ca	FW
+さんかどう	CuO	FW
+さんかどう	Cu₂O	FW
+さんかどう2	CuO	FW
