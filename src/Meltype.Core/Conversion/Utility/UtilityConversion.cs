@@ -36,7 +36,8 @@ internal sealed record UtilityContext(
     Func<(string Title, string Artist)?> NowPlaying,
     GitHubIssueTitles? GitHubTitles,
     Func<string?> OtherTipVersion,
-    string? PrecedingText);
+    string? PrecedingText,
+    string? SelectionAtStart = null);
 
 internal enum UtilityPlacement
 {
@@ -107,6 +108,7 @@ internal static class UtilityConversions
         new CalculatorConversion(),
         new SlashDateConversion(),
         new GitHubIssueConversion(),
+        new LatexSymbolConversion(),
         new FunctionConversion(),
         new TypedDateConversion(),
         new KanjiNumberConversion(),

@@ -23,7 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const self = fileURLToPath(import.meta.url);
-const dictionaryPath = path.join(path.dirname(self), '..', 'dictionaries', 'chemical-compounds.txt');
+const dictionaryPath = path.join(path.dirname(self), '..', 'dictionaries', 'tables', 'chemical-compounds.txt');
 
 type Row = {
   lineIndex: number;
